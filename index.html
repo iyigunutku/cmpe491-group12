@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Face Manipulation Detection – CMPE 491 Group 12</title>
+<meta name="description" content="TED University CMPE 491/492 Senior Design Project, Group 12: detection and classification of manipulated photo or video data.">
+<style>
+  :root {
+    --bg: #fbfbfa; --surface: #ffffff; --text: #1d1f23; --muted: #5d6470; --line: #e3e5e8;
+    --accent: #b3261e; --accent-soft: #fbeceb; --done: #1f7a4d; --done-soft: #e6f4ec; --todo: #8a5a00; --todo-soft: #fdf3dc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141518; --surface: #1c1e22; --text: #e9eaec; --muted: #a2a8b3; --line: #2e3137;
+      --accent: #f08a82; --accent-soft: #3a2220; --done: #7fd3a7; --done-soft: #1d3329; --todo: #f0c36b; --todo-soft: #3a3020;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141518; --surface: #1c1e22; --text: #e9eaec; --muted: #a2a8b3; --line: #2e3137;
+    --accent: #f08a82; --accent-soft: #3a2220; --done: #7fd3a7; --done-soft: #1d3329; --todo: #f0c36b; --todo-soft: #3a3020;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  header { border-bottom: 1px solid var(--line); background: var(--surface); }
+  header .wrap { padding-top: 40px; padding-bottom: 32px; }
+  .kicker { color: var(--accent); font-weight: 600; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; }
+  h1 { font-size: clamp(26px, 4.5vw, 38px); line-height: 1.2; margin: 8px 0 12px; }
+  .lead { color: var(--muted); font-size: 18px; max-width: 720px; margin: 0; }
+  nav { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 15px; }
+  nav a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line); }
+  nav a:hover { border-color: var(--accent); }
+  section { padding: 36px 0 8px; }
+  h2 { font-size: 22px; margin: 0 0 14px; }
+  p { margin: 0 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  ul.people { list-style: none; padding: 0; margin: 0; }
+  ul.people li { padding: 4px 0; }
+  .role { color: var(--muted); font-size: 14px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 560px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  td a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  td a:hover { text-decoration: underline; }
+  .tag { display: inline-block; font-size: 13px; padding: 2px 9px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+  .tag.done { background: var(--done-soft); color: var(--done); }
+  .tag.todo { background: var(--todo-soft); color: var(--todo); }
+  figure { margin: 8px 0 0; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  figure img { width: 100%; height: auto; display: block; }
+  figcaption { color: #5d6470; font-size: 14px; margin-top: 8px; text-align: center; }
+  .note { background: var(--accent-soft); border-radius: 10px; padding: 14px 16px; font-size: 15px; }
+  footer { margin-top: 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  footer .wrap { padding-top: 20px; padding-bottom: 40px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">TED University · CMPE 491/492 Senior Design Project · Group 12</div>
+    <h1>Detection and Classification of Manipulated Photo or Video Data</h1>
+    <p class="lead">A system that decides whether a face in a photo or a video has been manipulated, shows which region was changed, and is tested under realistic conditions: compressed media and datasets it has never seen.</p>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#team">Team</a>
+      <a href="#reports">Reports</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#timeline">Timeline</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="about">
+    <h2>About the project</h2>
+    <p>Face swapping and facial expression editing tools are easy to use today, and manipulated photos and videos spread quickly on social media and messaging applications. Many detectors report high accuracy on the dataset they were trained on, but they become much less reliable on media from another source or on media compressed by a sharing platform.</p>
+    <p>Our system accepts a photo or a short video, detects the faces, gives a manipulation probability for each face and shows a heatmap of the suspicious region. We train on FaceForensics++ and test on Celeb-DF v2, which is never used for training. We compare a baseline classifier with compression-aware training and with Self-Blended Images (SBI), and we measure how often real photos and videos sent through WhatsApp are wrongly flagged as manipulated.</p>
+    <div class="grid">
+      <div class="card"><h3>Photo and video</h3><p>One pipeline handles both inputs, with clear rules for combining face and frame scores.</p></div>
+      <div class="card"><h3>Robust by design</h3><p>Every model is tested on compressed media and on an unseen dataset, not only on its own test set.</p></div>
+      <div class="card"><h3>Honest output</h3><p>Results are shown as probabilities, and the system gives no decision when no usable face is found.</p></div>
+    </div>
+  </section>
+
+  <section id="team">
+    <h2>Team</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Team members</h3>
+        <ul class="people">
+          <li>Utku Cumacan İyigün <span class="role">· data, compression, evaluation</span></li>
+          <li>Gökay Ertürk <span class="role">· models, training</span></li>
+          <li>Yaşar Kaan Erbaz <span class="role">· inference, user interface</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Supervisor</h3>
+        <ul class="people"><li>Eren Ulu</li></ul>
+        <h3 style="margin-top:12px">Jury members</h3>
+        <ul class="people"><li>Mehmet Evren Coşkun</li><li>Ayşenur Birtürk</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="reports">
+    <h2>Reports and deliverables</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>No.</th><th>Deliverable</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>D1</td><td><a href="docs/D1_Project_Proposal_Group12.pdf">Project Proposal</a></td><td>16.10.2026</td><td><span class="tag done">Submitted</span></td></tr>
+          <tr><td>D2</td><td><a href="docs/D2_Project_Specification_Group12.pdf">Project Specifications Report</a></td><td>23.10.2026</td><td><span class="tag done">Submitted</span></td></tr>
+          <tr><td>D4</td><td><a href="docs/D4_Analysis_Report_Group12.pdf">Analysis Report</a></td><td>27.11.2026</td><td><span class="tag done">Submitted</span></td></tr>
+          <tr><td>D6</td><td><a href="docs/D6_High_Level_Design_Report_Group12.pdf">High-Level Design Report</a></td><td>31.12.2026</td><td><span class="tag done">Submitted</span></td></tr>
+          <tr><td>D7</td><td><a href="docs/D7_TODO_Backlog_Group12.pdf">TODO / Backlog Document</a></td><td>31.12.2026</td><td><span class="tag done">Current version</span></td></tr>
+          <tr><td>D8</td><td>Presentation, poster and prototype demonstration</td><td>January 2027</td><td><span class="tag todo">Upcoming</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="architecture">
+    <h2>Architecture at a glance</h2>
+    <p>The demo runs locally on a laptop and follows a layered architecture. Data preparation, training and evaluation run offline as a pipeline. Both sides share the same face processing and model code, so a face is prepared in exactly the same way during training and in the demo.</p>
+    <figure>
+      <img src="img/architecture.png" alt="Layered architecture: web interface, inference subsystem, offline experiment layer, shared core processing layer and storage layer">
+      <figcaption>Layers and subsystems (from the High-Level Design Report)</figcaption>
+    </figure>
+  </section>
+
+  <section id="timeline">
+    <h2>Timeline</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Period</th><th>Work</th></tr></thead>
+        <tbody>
+          <tr><td>Oct – Dec 2026</td><td>Proposal, specifications, dataset access and download, analysis and high-level design</td></tr>
+          <tr><td>January 2027</td><td>First prototype: user interface, face detection and a baseline model on a data subset; presentation and poster</td></tr>
+          <tr><td>February 2027</td><td>Full data preparation, baseline, compression-aware training, SBI, localization model</td></tr>
+          <tr><td>March 2027</td><td>False positive test on real media, integration, feature freeze on 31 March</td></tr>
+          <tr><td>April – June 2027</td><td>Repeated runs, ablation, error analysis, final report and final demonstration</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="note">The FaceForensics++ and Celeb-DF v2 datasets are used under their research licenses. In line with their terms, no dataset images or videos are published on this page or in our reports.</div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">CMPE 491/492 Senior Design Project · Department of Computer Engineering · TED University · 2026–2027</div>
+</footer>
+</body>
+</html>
